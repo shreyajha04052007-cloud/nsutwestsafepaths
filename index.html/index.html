@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SafePath NSUT West | Hazard & Weather Route Tracker</title>
+  
+  <!-- Leaflet CSS & JS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+  <!-- Google Fonts & Font Awesome Icons -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <header>
+    <div>
+      <h1><i class="fa-solid fa-shield-halved"></i> SafePath NSUT West</h1>
+      <div class="subtitle">Dhansa Bus Stand ➔ NSUT West Campus Route Monitor</div>
+    </div>
+  </header>
+
+  <div class="main-container">
+    <!-- Sidebar Panel -->
+    <div id="sidebar">
+      
+      <!-- Real-time Weather Card -->
+      <div class="card">
+        <h3><i class="fa-solid fa-cloud-sun-rain"></i> Live Route Weather</h3>
+        <div class="weather-info">
+          <div class="weather-item">
+            Temp
+            <span id="temp-val">-- °C</span>
+          </div>
+          <div class="weather-item">
+            Rainfall
+            <span id="rain-val">-- mm</span>
+          </div>
+          <div class="weather-item">
+            Wind
+            <span id="wind-val">-- km/h</span>
+          </div>
+          <div class="weather-item">
+            Condition
+            <span id="cond-val" style="font-size:0.85rem; font-weight:600;">Loading...</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Route Status Card -->
+      <div class="card">
+        <h3><i class="fa-solid fa-route"></i> Route Safety Snapshot</h3>
+        <div class="status-grid">
+          <div class="status-item">
+            <span class="status-label">Distance</span>
+            <strong id="route-distance">--</strong>
+          </div>
+          <div class="status-item">
+            <span class="status-label">Estimated ETA</span>
+            <strong id="route-eta">--</strong>
+          </div>
+          <div class="status-item">
+            <span class="status-label">Map markers</span>
+            <strong id="hazard-count">0</strong>
+          </div>
+          <div class="status-item">
+            <span class="status-label">Risk level</span>
+            <strong id="risk-level">Low</strong>
+          </div>
+        </div>
+        <p id="route-advice" class="route-advice">Recommended route is stable with light conditions.</p>
+      </div>
+
+      <!-- Recent Alerts Card -->
+      <div class="card">
+        <h3><i class="fa-solid fa-list-check"></i> Recent Route Alerts</h3>
+        <p class="data-note">Sample markers are illustrative, not verified live reports. New reports are saved only in this browser.</p>
+        <div class="alert-controls">
+          <label class="filter-label" for="hazard-filter">Filter</label>
+          <select id="hazard-filter">
+            <option value="all">All</option>
+            <option value="pothole">Potholes</option>
+            <option value="waterlogging">Waterlogging</option>
+          </select>
+          <button type="button" class="btn btn-small" id="reset-hazards">Reset demo alerts</button>
+        </div>
+        <ul id="hazard-list" class="hazard-list" aria-live="polite"></ul>
+      </div>
+
+      <!-- Report Hazard Card -->
+      <div class="card">
+        <h3><i class="fa-solid fa-triangle-exclamation"></i> Report Route Hazard</h3>
+        <form id="hazard-form">
+          <div class="form-group">
+            <label for="hazard-type">Hazard Type</label>
+            <select id="hazard-type" required>
+              <option value="pothole">Pothole</option>
+              <option value="waterlogging">Waterlogging</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="hazard-severity">Severity Level</label>
+            <select id="hazard-severity" required>
+              <option value="Low">Low (Passable)</option>
+              <option value="Medium">Medium (Caution Required)</option>
+              <option value="High">High (Severe Blockage)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="hazard-desc">Location Description</label>
+            <textarea id="hazard-desc" rows="2" placeholder="e.g., Near Rawta Mor intersection" required></textarea>
+          </div>
+          <div class="form-group">
+            <label for="hazard-photo">Road photo (optional)</label>
+            <input id="hazard-photo" type="file" accept="image/*">
+            <img id="photo-preview" class="photo-preview" alt="Selected road photo preview" hidden>
+            <p id="photo-status" class="form-hint" role="status">
+              Photo preview only; automatic pothole detection is not connected yet.
+            </p>
+          </div>
+          <div class="form-group">
+            <button type="button" class="btn btn-secondary" id="use-location">
+              <i class="fa-solid fa-location-crosshairs"></i> Use My Current Location
+            </button>
+            <p id="location-status" class="form-hint" role="status">
+              Or click the map to choose the hazard location.
+            </p>
+          </div>
+          <button type="submit" class="btn"><i class="fa-solid fa-plus"></i> Submit Report</button>
+        </form>
+      </div>
+
+      <!-- Legend -->
+      <div class="card">
+        <h3><i class="fa-solid fa-layer-group"></i> Route Legend</h3>
+        <div class="legend">
+          <label class="legend-toggle">
+            <input type="checkbox" data-layer="route" checked>
+            <span class="legend-item"><span class="badge badge-route"></span> Commute Route</span>
+          </label>
+          <label class="legend-toggle">
+            <input type="checkbox" data-layer="hazards" checked>
+            <span class="legend-item"><span class="badge badge-pothole"></span> Reported Hazards</span>
+          </label>
+          <div class="legend-item"><span class="badge badge-waterlog"></span> Waterlogging Spot</div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Map Canvas -->
+    <div id="map"></div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
